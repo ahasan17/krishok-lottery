@@ -122,10 +122,10 @@ function geoUpd(){
   $('#sz').disabled=!d;$('#su').disabled=!z;
   $('#loc').textContent=LOC.u?LOC.u+', '+LOC.z:'বিভাগ, জেলা ও উপজেলা নির্বাচন করুন';
   $('#f').disabled=!LOC.u;$('#fl').classList.toggle('off',!LOC.u);
-  try{localStorage.setItem('geo',JSON.stringify(LOC))}catch(e){}
+  try{localStorage.setItem('klt.geo',JSON.stringify(LOC))}catch(e){}
 }
 ['sd','sz','su'].forEach((id,i)=>$('#'+id).onchange=e=>{LOC['dzu'[i]]=e.target.value;if(i<2)LOC.u='';if(i<1)LOC.z='';geoUpd()});
-try{const g=JSON.parse(localStorage.getItem('geo'));if(g&&g.d)LOC={d:g.d||'',z:g.z||'',u:g.u||''}}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('klt.geo'));if(g&&g.d)LOC={d:g.d||'',z:g.z||'',u:g.u||''}}catch(e){}
 geoUpd();
 $('#tpl').onclick=async()=>{const st=$('#st');try{const r=await DL.save({filename:'krishok-list-blank-format.xlsx',data:Uint8Array.from(atob(TPL),c=>c.charCodeAt(0))});st.textContent=r.status==='saved'?'ব্ল্যাংক ফরম্যাট সেভ হয়েছে':''}catch(e){st.textContent=e&&e.code==='declined'?'':'ডাউনলোড করা যায়নি।'}};
 document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)&&cur&&!window.LOCKED&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){e.preventDefault();draw()}});

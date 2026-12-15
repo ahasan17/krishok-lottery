@@ -1,6 +1,6 @@
 (function(){
 window.LOCKED=true;
-const K='adm',FK='admf',IT=150000,enc=new TextEncoder();
+const K='klt.adm',FK='klt.admf',IT=150000,enc=new TextEncoder();
 const b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const rd=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}};
 const wr=a=>{try{localStorage.setItem(K,JSON.stringify(a));return true}catch(e){return false}};

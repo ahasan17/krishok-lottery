@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>কৃষক লটারি — আমন সংগ্রহ ২০২৬-২৭</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="assets/xlsx.full.min.js"></script>
+<script>window.XLSX||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>')</script>
+<link rel="stylesheet" href="assets/style.css"></head><body>
+<div id="gate"></div>
+<div id="shell" hidden>
+<header><div class="who" id="who"></div><div id="logo"><img src="assets/logo.png" alt="গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের লোগো"></div><h1>আমন ধান সংগ্রহ ২০২৬-২৭ · কৃষক লটারি</h1><div class="loc" id="loc">বিভাগ, জেলা ও উপজেলা নির্বাচন করুন</div><div class="geo"><select id="sd" aria-label="বিভাগ"></select><select id="sz" aria-label="জেলা"></select><select id="su" aria-label="উপজেলা"></select></div>
+<div class="ctl"><label class="btn" id="fl" title="আগে উপজেলা নির্বাচন করুন">Excel ফাইল নির্বাচন করুন<input id="f" type="file" accept=".xlsx,.xls" hidden disabled></label><button id="demo" class="btn ghost">ডেমো ডেটা</button><button id="tpl" class="btn ghost" hidden>ব্ল্যাংক Excel ফরম্যাট ডাউনলোড</button><button id="exp" class="btn" hidden>সব ইউনিয়নের ফলাফল Excel এ এক্সপোর্ট</button><button id="cls" class="btn ghost" hidden>বন্ধ করুন (Exit)</button><span id="st" class="mu"></span></div></header>
+<main id="app"><div class="hint">প্রথমে উপরে বিভাগ → জেলা → উপজেলা নির্বাচন করুন, তারপর কৃষক তালিকার Excel ফাইল নির্বাচন করুন।<br>ফরম্যাট না থাকলে "ব্ল্যাংক Excel ফরম্যাট ডাউনলোড" চেপে নিন। ফাইল এই কম্পিউটারের ব্রাউজারেই থাকবে, কোথাও আপলোড হবে না।</div></main>
+<footer class="dev"><img src="assets/developer.jpg" alt="আহসান কবির"><div><div class="dv-l">কারিগরি সহযোগিতায় · Developed by</div><div class="dv-n">আহসান কবির</div><div class="dv-r">উপজেলা আইসিটি অফিসার<br>অভয়নগর, যশোর</div></div></footer>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/auth.js"></script></body></html>

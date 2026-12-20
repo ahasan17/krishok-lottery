@@ -73,6 +73,15 @@ dd{margin:0;font-weight:600;font-size:clamp(1.15rem,2.4vw,2rem);overflow-wrap:an
 .geo select{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);min-width:170px}
 .geo select:disabled{opacity:.5}
 .btn.off{opacity:.45;cursor:not-allowed}
+.fld select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin-top:4px}
+.fld select:disabled{opacity:.5}
+.fld small{font-weight:400}
+.req{color:var(--er);font-weight:700}
+.pw{position:relative;display:block;margin-top:4px}
+.pw input{margin-top:0;padding-right:46px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:1.2rem;color:var(--mu);padding:2px 6px}
+.ph{margin:6px 0}
+.ph img{width:72px;height:72px;border-radius:50%;object-fit:cover}
 .nb{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:20px 0}
 .nb p{width:100%;text-align:center;font-weight:600;margin:0}
 table{border-collapse:collapse;width:100%;font-size:.95rem}

@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // সুপার এডমিন চেনা হয় config/superadmin ডকুমেন্টের uid দিয়ে (শুধু কনসোল থেকে বদলানো যায়)
+    function isSuper() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/config/superadmin)
+        && get(/databases/$(database)/documents/config/superadmin).data.uid == request.auth.uid;
+    }
+
+    match /config/superadmin {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isSuper());
+
+      // নতুন আবেদন: নিজের নামে, অবস্থা অবশ্যই pending, ভূমিকা অবশ্যই user
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','desig','upazila','mobile','email','role','status','createdAt'])
+        && request.resource.data.role == 'user'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email;
+
+      // সুপার এডমিন সবকিছু করতে পারে
+      allow create, update, delete: if isSuper();
+
+      // সাধারণ ব্যবহারকারী শুধু নিজের তথ্য (অবস্থা ও ভূমিকা নয়) বদলাতে পারে
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','desig','upazila','mobile','email']);
+    }
+  }
+}

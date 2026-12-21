@@ -88,7 +88,8 @@ function watch(){
     const loc0=prof&&prof.upazila;prof=s.data();who();if(!sup&&prof.upazila!==loc0)applyLoc();
   },()=>{});
 }
-function applyLoc(){
+function applyLoc(reset){
+  if(sup){if(reset){LOC={d:'',z:'',u:''};geoUpd();lockLoc()}return}
   const [u,z]=String(prof.upazila||'').split(',').map(x=>x.trim());let d='';
   if(z)for(const x of GEO)if(x[1].some(y=>y[0]===z)){d=x[0];break}
   const dz=d&&GEO.find(x=>x[0]===d)[1].find(y=>y[0]===z);
@@ -100,7 +101,7 @@ function lockLoc(){
   let l=$('#lk');if(!l){l=document.createElement('div');l.id='lk';l.className='mu';l.style.cssText='font-size:.85rem;margin-top:4px';$('.geo').after(l)}
   l.textContent=lock?'🔒 আপনার একাউন্টের উপজেলা ঠিক করা আছে, শুধু সুপার এডমিন বদলাতে পারেন।':(!sup&&!has?'প্রোফাইলে আপনার বিভাগ-জেলা-উপজেলা নির্বাচন করে সংরক্ষণ করুন।':'');
 }
-function enter(){window.LOCKED=false;g.innerHTML='';g.hidden=true;$('#shell').hidden=false;applyLoc();who();watch()}
+function enter(){window.LOCKED=false;g.innerHTML='';g.hidden=true;$('#shell').hidden=false;applyLoc(true);who();watch()}
 function who(){
   const i=(prof.name||me.email).trim()[0]||'?';
   $('#who').innerHTML=`${prof.photo?`<img src="${esc(prof.photo)}" alt="">`:`<span class="av">${esc(i)}</span>`}<span>${esc(prof.name||me.email)}</span>${sup?'<span class="badge">সুপার এডমিন</span><button class="btn ghost" id="bus">ব্যবহারকারী<span id="pc"></span></button>':''}<button class="btn ghost" id="bpf">প্রোফাইল</button><button class="btn ghost" id="blo">লগআউট</button>`;

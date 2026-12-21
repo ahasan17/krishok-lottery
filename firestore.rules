@@ -33,6 +33,8 @@ service cloud.firestore {
       // সাধারণ ব্যবহারকারী শুধু নিজের তথ্য (অবস্থা ও ভূমিকা নয়) বদলাতে পারে
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','desig','upazila','mobile','email','photo'])
+        // উপজেলা একবার ঠিক হলে শুধু সুপার এডমিন বদলাতে পারে (আগে ফাঁকা থাকলে নিজে বসাতে পারে)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['upazila']) || resource.data.get('upazila', '') == '')
         && (!('photo' in request.resource.data) || request.resource.data.photo.size() < 60000);
     }
   }

@@ -11,7 +11,7 @@ const fld=(id,l,t='text',v='',ac='off',x='')=>t==='password'
 const TEL='data-l="tel" inputmode="numeric" maxlength="11"',MAIL='data-l="mail" autocapitalize="off" spellcheck="false"';
 const TELL=R('মোবাইল নম্বর <small>(ইংরেজি সংখ্যায়)</small>'),MAILL=R('ইমেইল <small>(ইংরেজিতে)</small>');
 const selF=(id,l)=>`<label class="fld">${l}<select id="${id}"></select></label>`;
-const geoF=p=>selF(p+'d',R('বিভাগ'))+selF(p+'z',R('জেলা'))+selF(p+'u',R('উপজেলা'));
+const geoF=(p,rq=true)=>{const L=t=>rq?R(t):t;return selF(p+'d',L('বিভাগ'))+selF(p+'z',L('জেলা'))+selF(p+'u',L('উপজেলা'))};
 function geoW(p,v){
   const [u0,z0]=String(v||'').split(',').map(x=>x.trim());
   const D=$('#'+p+'d'),Z=$('#'+p+'z'),Uu=$('#'+p+'u');
@@ -85,10 +85,22 @@ function watch(){
   if(unsub)unsub();
   unsub=FS.onSnapshot(FS.doc(db,'users',me.uid),s=>{
     if(!s.exists()||(!sup&&s.data().status!=='active')){note={t:s.exists()?'আপনার একাউন্ট বন্ধ করা হয়েছে।':'আপনার একাউন্ট এডমিন মুছে দিয়েছেন।'};AU.signOut(auth);return}
-    prof=s.data();who();
+    const loc0=prof&&prof.upazila;prof=s.data();who();if(!sup&&prof.upazila!==loc0)applyLoc();
   },()=>{});
 }
-function enter(){window.LOCKED=false;g.innerHTML='';g.hidden=true;$('#shell').hidden=false;who();watch()}
+function applyLoc(){
+  const [u,z]=String(prof.upazila||'').split(',').map(x=>x.trim());let d='';
+  if(z)for(const x of GEO)if(x[1].some(y=>y[0]===z)){d=x[0];break}
+  const dz=d&&GEO.find(x=>x[0]===d)[1].find(y=>y[0]===z);
+  LOC=dz&&dz[1].includes(u)?{d,z,u}:{d:'',z:'',u:''};geoUpd();lockLoc();
+}
+function lockLoc(){
+  const has=!!(LOC&&LOC.u),lock=!sup&&has;
+  ['sd','sz','su'].forEach(i=>{$('#'+i).disabled=lock?true:(i==='sz'?!LOC.d:i==='su'?!LOC.z:false)});
+  let l=$('#lk');if(!l){l=document.createElement('div');l.id='lk';l.className='mu';l.style.cssText='font-size:.85rem;margin-top:4px';$('.geo').after(l)}
+  l.textContent=lock?'🔒 আপনার একাউন্টের উপজেলা ঠিক করা আছে, শুধু সুপার এডমিন বদলাতে পারেন।':(!sup&&!has?'প্রোফাইলে আপনার বিভাগ-জেলা-উপজেলা নির্বাচন করে সংরক্ষণ করুন।':'');
+}
+function enter(){window.LOCKED=false;g.innerHTML='';g.hidden=true;$('#shell').hidden=false;applyLoc();who();watch()}
 function who(){
   const i=(prof.name||me.email).trim()[0]||'?';
   $('#who').innerHTML=`${prof.photo?`<img src="${esc(prof.photo)}" alt="">`:`<span class="av">${esc(i)}</span>`}<span>${esc(prof.name||me.email)}</span>${sup?'<span class="badge">সুপার এডমিন</span><button class="btn ghost" id="bus">ব্যবহারকারী<span id="pc"></span></button>':''}<button class="btn ghost" id="bpf">প্রোফাইল</button><button class="btn ghost" id="blo">লগআউট</button>`;
@@ -149,15 +161,16 @@ g.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=$('#go')
 
 function profile(){
   const p=prof;
-  modal(`<div class="pc"><h2>প্রোফাইল</h2><p class="mu"><span class="req">*</span> চিহ্নিত ঘরগুলো বাধ্যতামূলক।</p><h3>ব্যক্তিগত তথ্য</h3>${fld('p_n',R('নাম'),'text',p.name)+fld('p_d',R('পদবি'),'text',p.desig)+geoF('pg')+fld('p_m',TELL,'tel',p.mobile,'tel',TEL)+photoBox('p_ph',p.photo,1)}<button class="btn" id="p_s" style="margin-top:12px">তথ্য সংরক্ষণ করুন</button><div id="p_er1"></div><h3>ইমেইল (লগইন আইডি) ও পাসওয়ার্ড</h3><p class="mu">বর্তমান ইমেইল: ${esc(me.email)}</p>${fld('p_cp','বর্তমান পাসওয়ার্ড (পরিবর্তনের জন্য আবশ্যক)','password','','current-password')+fld('p_ne','নতুন ইমেইল (না বদলাতে চাইলে ফাঁকা রাখুন)','email','','off',MAIL)+fld('p_np','নতুন পাসওয়ার্ড (না বদলাতে চাইলে ফাঁকা রাখুন)','password','','new-password')+fld('p_np2','নতুন পাসওয়ার্ড আবার লিখুন','password','','new-password')}<button class="btn" id="p_s2" style="margin-top:12px">হালনাগাদ করুন</button><div id="p_er2"></div><button class="btn ghost" id="p_x" style="margin-top:16px">বন্ধ করুন</button></div>`);
+  modal(`<div class="pc"><h2>প্রোফাইল</h2><p class="mu"><span class="req">*</span> চিহ্নিত ঘরগুলো বাধ্যতামূলক।</p><h3>ব্যক্তিগত তথ্য</h3>${fld('p_n',R('নাম'),'text',p.name)+fld('p_d',R('পদবি'),'text',p.desig)+geoF('pg',!sup)+(!sup&&p.upazila?'<p class="mu">🔒 উপজেলা শুধু সুপার এডমিন বদলাতে পারেন।</p>':'')+fld('p_m',TELL,'tel',p.mobile,'tel',TEL)+photoBox('p_ph',p.photo,1)}<button class="btn" id="p_s" style="margin-top:12px">তথ্য সংরক্ষণ করুন</button><div id="p_er1"></div><h3>ইমেইল (লগইন আইডি) ও পাসওয়ার্ড</h3><p class="mu">বর্তমান ইমেইল: ${esc(me.email)}</p>${fld('p_cp','বর্তমান পাসওয়ার্ড (পরিবর্তনের জন্য আবশ্যক)','password','','current-password')+fld('p_ne','নতুন ইমেইল (না বদলাতে চাইলে ফাঁকা রাখুন)','email','','off',MAIL)+fld('p_np','নতুন পাসওয়ার্ড (না বদলাতে চাইলে ফাঁকা রাখুন)','password','','new-password')+fld('p_np2','নতুন পাসওয়ার্ড আবার লিখুন','password','','new-password')}<button class="btn" id="p_s2" style="margin-top:12px">হালনাগাদ করুন</button><div id="p_er2"></div><button class="btn ghost" id="p_x" style="margin-top:16px">বন্ধ করুন</button></div>`);
   geoW('pg',p.upazila);
+  if(!sup&&p.upazila)['pgd','pgz','pgu'].forEach(i=>$('#'+i).disabled=true);
   $('#p_x').onclick=close;
   $('#p_s').onclick=async()=>{
     const n=val('p_n').trim(),d=val('p_d').trim(),u=geoV('pg'),m=val('p_m').trim();
     if(!n)return msg('p_er1','নাম লিখুন।');if(!d)return msg('p_er1','পদবি লিখুন।');
-    if(!u)return msg('p_er1','বিভাগ, জেলা ও উপজেলা নির্বাচন করুন।');if(!telOk(m))return msg('p_er1',TELMSG);
+    if(!u&&!sup)return msg('p_er1','বিভাগ, জেলা ও উপজেলা নির্বাচন করুন।');if(!telOk(m))return msg('p_er1',TELMSG);
     const x={name:n,desig:d,upazila:u,mobile:m,photo:phv('p_ph',prof.photo)};
-    try{await FS.updateDoc(FS.doc(db,'users',me.uid),x);Object.assign(prof,x);who();msg('p_er1','তথ্য সংরক্ষিত হয়েছে।',1)}catch(e){msg('p_er1',emsg(e))}
+    try{await FS.updateDoc(FS.doc(db,'users',me.uid),x);Object.assign(prof,x);applyLoc();who();msg('p_er1','তথ্য সংরক্ষিত হয়েছে।',1)}catch(e){msg('p_er1',emsg(e))}
   };
   $('#p_s2').onclick=async()=>{
     const cp=val('p_cp'),ne=val('p_ne').trim(),np=val('p_np'),b=$('#p_s2');
